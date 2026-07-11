@@ -1,0 +1,46 @@
+services:
+
+  eurekaserver:
+    image: eurekaserver
+    container_name: eurekaserver-container
+    ports:
+      - "8761:8761"
+    networks:
+      - microservice-network
+
+  userservice:
+    image: userservice
+    container_name: userservice-container
+    ports:
+      - "8081:8081"
+    depends_on:
+      - eurekaserver
+    networks:
+      - microservice-network
+
+  orderservice:
+    image: orderservice
+    container_name: orderservice-container
+    ports:
+      - "8082:8082"
+    depends_on:
+      - eurekaserver
+      - userservice
+    networks:
+      - microservice-network
+
+  apigateway:
+    image: apigateway
+    container_name: apigateway-container
+    ports:
+      - "9090:9090"
+    depends_on:
+      - eurekaserver
+      - userservice
+      - orderservice
+    networks:
+      - microservice-network
+
+networks:
+  microservice-network:
+    driver: bridge
